@@ -109,13 +109,19 @@ export class Game {
 
     spawnBuff(x, y) {
         const speed = 0.1;
-        const hp = 5 + this.level; // Harder to get buffs later? Or fixed? Let's scale slightly.
+        const hp = 5 + this.level;
         
-        const types = ['DAMAGE', 'MULTISHOT', 'FIRE_RATE', 'GIANT', 'PIERCE'];
-        const type = types[Math.floor(Math.random() * types.length)];
+        const shieldChance = Math.min(0.15, 0.05 + this.level * 0.005);
+        let type;
+        if (Math.random() < shieldChance) {
+            type = 'SHIELD';
+        } else {
+            const types = ['DAMAGE', 'MULTISHOT', 'FIRE_RATE', 'GIANT', 'PIERCE'];
+            type = types[Math.floor(Math.random() * types.length)];
+        }
         
         let value = 1;
-        if (type === 'FIRE_RATE') value = 50; // Reduce ms
+        if (type === 'FIRE_RATE') value = 50;
         
         this.buffs.push(new Buff(x, y, type, value, hp, speed));
     }
@@ -166,23 +172,29 @@ export class Game {
             }
         }
 
-        // Player vs Enemies/Buffs (Game Over)
+        // Player vs Enemies/Buffs
         const playerHitbox = {
             x: this.player.x + 10,
             y: this.player.y + 10,
             width: this.player.width - 20,
             height: this.player.height - 20
-        }; // Slightly smaller hitbox for fairness
+        };
 
         for (const enemy of this.enemies) {
             if (!enemy.markedForDeletion && this.checkCollision(playerHitbox, enemy)) {
-                this.gameOver = true;
+                if (this.player.takeDamage()) {
+                    this.gameOver = true;
+                }
+                enemy.markedForDeletion = true;
             }
         }
 
         for (const buff of this.buffs) {
             if (!buff.markedForDeletion && this.checkCollision(playerHitbox, buff)) {
-                 this.gameOver = true;
+                if (this.player.takeDamage()) {
+                    this.gameOver = true;
+                }
+                buff.markedForDeletion = true;
             }
         }
         
@@ -201,11 +213,12 @@ export class Game {
     }
 
     checkLevelUp() {
-        // Level up every 100 points
         const newLevel = 1 + Math.floor(this.score / 100);
         if (newLevel > this.level) {
             this.level = newLevel;
-            // Maybe heal player or something? But player has no HP (1 hit KO)
+            if (this.player.hp < this.player.maxHp) {
+                this.player.hp = Math.min(this.player.maxHp, this.player.hp + 1);
+            }
         }
     }
 

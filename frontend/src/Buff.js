@@ -7,6 +7,7 @@ export class Buff extends Entity {
         if (type === 'DAMAGE') color = '#ff00ff';
         if (type === 'MULTISHOT') color = '#ffff00';
         if (type === 'PIERCE') color = '#ffffff';
+        if (type === 'SHIELD') color = '#00ffff';
         
         super(x, y, 60, 60, color, speed);
         this.type = type; // 'DAMAGE', 'FIRE_RATE', 'MULTISHOT', 'BULLET_SPEED'
@@ -45,6 +46,7 @@ export class Buff extends Entity {
         else if (this.type === 'MULTISHOT') text = `多重 +${this.value}`;
         else if (this.type === 'GIANT') text = `巨型`;
         else if (this.type === 'PIERCE') text = `穿透 +1`;
+        else if (this.type === 'SHIELD') text = `护盾`;
         
         ctx.fillText(text, this.x + this.width / 2, this.y + this.height / 2 + 4);
 
