@@ -109,13 +109,21 @@ export class Game {
 
     spawnBuff(x, y) {
         const speed = 0.1;
-        const hp = 5 + this.level; // Harder to get buffs later? Or fixed? Let's scale slightly.
+        const hp = 5 + this.level;
+        
+        const shieldChance = Math.min(0.25, 0.05 + this.level * 0.01);
+        const isShield = Math.random() < shieldChance;
+        
+        if (isShield) {
+            this.buffs.push(new Buff(x, y, 'SHIELD', 1, hp, speed));
+            return;
+        }
         
         const types = ['DAMAGE', 'MULTISHOT', 'FIRE_RATE', 'GIANT', 'PIERCE'];
         const type = types[Math.floor(Math.random() * types.length)];
         
         let value = 1;
-        if (type === 'FIRE_RATE') value = 50; // Reduce ms
+        if (type === 'FIRE_RATE') value = 50;
         
         this.buffs.push(new Buff(x, y, type, value, hp, speed));
     }
@@ -153,7 +161,11 @@ export class Game {
                     bullet.hitIds.push(buff.id);
 
                     if (buff.takeDamage(bullet.damage)) {
-                        this.player.applyBuff(buff.type, buff.value);
+                        if (buff.type === 'SHIELD') {
+                            this.player.applyShield();
+                        } else {
+                            this.player.applyBuff(buff.type, buff.value);
+                        }
                     }
 
                     if (bullet.piercing > 0) {
@@ -176,13 +188,21 @@ export class Game {
 
         for (const enemy of this.enemies) {
             if (!enemy.markedForDeletion && this.checkCollision(playerHitbox, enemy)) {
-                this.gameOver = true;
+                enemy.markedForDeletion = true;
+                const dead = this.player.takeDamage();
+                if (dead) {
+                    this.gameOver = true;
+                }
             }
         }
 
         for (const buff of this.buffs) {
             if (!buff.markedForDeletion && this.checkCollision(playerHitbox, buff)) {
-                 this.gameOver = true;
+                buff.markedForDeletion = true;
+                const dead = this.player.takeDamage();
+                if (dead) {
+                    this.gameOver = true;
+                }
             }
         }
         

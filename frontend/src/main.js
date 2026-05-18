@@ -33,6 +33,8 @@ window.addEventListener('load', function() {
     const levelDisplay = document.getElementById('level-display');
     const finalScoreDisplay = document.getElementById('final-score');
     const pauseBtn = document.getElementById('pause-btn');
+    const hpDisplay = document.getElementById('hp-display');
+    const shieldDisplay = document.getElementById('shield-display');
 
     // Input Handling
     pauseBtn.addEventListener('click', (e) => {
@@ -157,6 +159,20 @@ window.addEventListener('load', function() {
         // Update UI
         scoreDisplay.innerText = game.score;
         levelDisplay.innerText = game.level;
+        
+        let heartsHtml = '';
+        for (let i = 0; i < game.player.maxHp; i++) {
+            heartsHtml += i < game.player.hp
+                ? '<span class="heart">❤️</span>'
+                : '<span class="heart empty">🖤</span>';
+        }
+        hpDisplay.innerHTML = heartsHtml;
+        
+        if (game.player.hasShield) {
+            shieldDisplay.classList.remove('hidden');
+        } else {
+            shieldDisplay.classList.add('hidden');
+        }
 
         if (game.gameOver) {
             endGame();
