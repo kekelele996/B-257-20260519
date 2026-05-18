@@ -31,6 +31,8 @@ window.addEventListener('load', function() {
     const restartBtn = document.getElementById('restart-btn');
     const scoreDisplay = document.getElementById('score-display');
     const levelDisplay = document.getElementById('level-display');
+    const hpDisplay = document.getElementById('hp-display');
+    const shieldDisplay = document.getElementById('shield-display');
     const finalScoreDisplay = document.getElementById('final-score');
     const pauseBtn = document.getElementById('pause-btn');
 
@@ -157,6 +159,21 @@ window.addEventListener('load', function() {
         // Update UI
         scoreDisplay.innerText = game.score;
         levelDisplay.innerText = game.level;
+        
+        let hearts = '';
+        for (let i = 0; i < game.player.hp; i++) {
+            hearts += '❤️';
+        }
+        for (let i = game.player.hp; i < game.player.maxHp; i++) {
+            hearts += '🖤';
+        }
+        hpDisplay.innerText = hearts;
+        
+        if (game.player.hasShield) {
+            shieldDisplay.style.display = 'inline';
+        } else {
+            shieldDisplay.style.display = 'none';
+        }
 
         if (game.gameOver) {
             endGame();

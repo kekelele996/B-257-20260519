@@ -8,6 +8,13 @@ export class Player extends Entity {
         this.gameHeight = gameHeight;
         
         // Stats
+        this.maxHp = 3;
+        this.hp = 3;
+        this.hasShield = false;
+        this.invincible = false;
+        this.invincibleTimer = 0;
+        this.invincibleDuration = 1500;
+        
         this.damage = 1;
         this.fireRate = 500; // ms between shots
         this.bulletSpeed = 0.5; // pixels per ms
@@ -29,10 +36,38 @@ export class Player extends Entity {
         if (this.x < 0) this.x = 0;
         if (this.x > this.gameWidth - this.width) this.x = this.gameWidth - this.width;
 
+        // Update invincibility timer
+        if (this.invincible) {
+            this.invincibleTimer -= deltaTime;
+            if (this.invincibleTimer <= 0) {
+                this.invincible = false;
+            }
+        }
+
         // Shooting
         if (time - this.lastShotTime > this.fireRate) {
             this.shoot(time);
         }
+    }
+
+    takeDamage() {
+        if (this.invincible) return false;
+        
+        if (this.hasShield) {
+            this.hasShield = false;
+            this.invincible = true;
+            this.invincibleTimer = this.invincibleDuration;
+            return false;
+        }
+        
+        this.hp--;
+        this.invincible = true;
+        this.invincibleTimer = this.invincibleDuration;
+        
+        if (this.hp <= 0) {
+            return true;
+        }
+        return false;
     }
 
     shoot(time) {
@@ -57,7 +92,6 @@ export class Player extends Entity {
         switch(buffType) {
             case 'DAMAGE':
                 this.damage += value;
-                // Increase bullet size when damage increases
                 this.bulletSize += 0.1 * value;
                 break;
             case 'FIRE_RATE':
@@ -71,15 +105,34 @@ export class Player extends Entity {
                 break;
             case 'GIANT':
                 this.bulletSize += 0.5;
-                this.damage += 2; // Giant bullets also deal more damage
+                this.damage += 2;
+                break;
+            case 'SHIELD':
+                this.hasShield = true;
                 break;
         }
     }
 
     draw(ctx) {
-        // Draw character (Top-down view of an archer)
+        if (this.invincible && Math.floor(Date.now() / 100) % 2 === 0) {
+            return;
+        }
+
         const centerX = this.x + this.width / 2;
         const centerY = this.y + this.height / 2;
+
+        if (this.hasShield) {
+            ctx.strokeStyle = '#00ffff';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 25, 0, Math.PI * 2);
+            ctx.stroke();
+            
+            ctx.fillStyle = 'rgba(0, 255, 255, 0.2)';
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 25, 0, Math.PI * 2);
+            ctx.fill();
+        }
 
         // 1. Head (Peach color)
         ctx.fillStyle = '#FFDAB9';
@@ -90,14 +143,13 @@ export class Player extends Entity {
         // 2. Hat (Green Link style)
         ctx.fillStyle = '#228B22';
         ctx.beginPath();
-        ctx.arc(centerX, centerY, 12, Math.PI, 0); // Semicircle hat
+        ctx.arc(centerX, centerY, 12, Math.PI, 0);
         ctx.fill();
 
         // 3. Bow (Golden, held in front/above)
         ctx.strokeStyle = '#DAA520';
         ctx.lineWidth = 4;
         ctx.beginPath();
-        // Curved bow shape
         ctx.moveTo(centerX - 20, centerY - 10);
         ctx.quadraticCurveTo(centerX, centerY - 25, centerX + 20, centerY - 10);
         ctx.stroke();
