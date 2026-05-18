@@ -82,14 +82,19 @@ export class Game {
         const laneCount = 5;
         const laneWidth = this.width / laneCount;
         
-        // Try to spawn something in each lane with some probability
+        const shieldBaseChance = 0.04;
+        const shieldLevelBonus = Math.min(0.1, this.level * 0.003);
+        const shieldChance = shieldBaseChance + shieldLevelBonus;
+        
         for (let i = 0; i < laneCount; i++) {
-            if (Math.random() < 0.3 + (this.level * 0.01)) { // 30% chance per lane, increases with level
-                const x = i * laneWidth + (laneWidth - 60) / 2; // Adjusted for 60px width (was 40)
-                const y = -60; // Adjusted for height
+            if (Math.random() < 0.3 + (this.level * 0.01)) {
+                const x = i * laneWidth + (laneWidth - 60) / 2;
+                const y = -60;
                 
-                // 10% chance for Buff, 90% Enemy
-                if (Math.random() < 0.2) { // Increased to 20%
+                const roll = Math.random();
+                if (roll < shieldChance) {
+                    this.spawnBuff(x, y, 'SHIELD');
+                } else if (roll < shieldChance + 0.2) {
                     this.spawnBuff(x, y);
                 } else {
                     this.spawnEnemy(x, y);
@@ -107,15 +112,19 @@ export class Game {
         this.enemies.push(new Monster(x, y, hp, speed, this.level));
     }
 
-    spawnBuff(x, y) {
+    spawnBuff(x, y, forcedType = null) {
         const speed = 0.1;
-        const hp = 5 + this.level; // Harder to get buffs later? Or fixed? Let's scale slightly.
+        const hp = 5 + this.level;
         
-        const types = ['DAMAGE', 'MULTISHOT', 'FIRE_RATE', 'GIANT', 'PIERCE'];
-        const type = types[Math.floor(Math.random() * types.length)];
+        let type = forcedType;
+        if (!type) {
+            const types = ['DAMAGE', 'MULTISHOT', 'FIRE_RATE', 'GIANT', 'PIERCE'];
+            type = types[Math.floor(Math.random() * types.length)];
+        }
         
         let value = 1;
-        if (type === 'FIRE_RATE') value = 50; // Reduce ms
+        if (type === 'FIRE_RATE') value = 50;
+        if (type === 'SHIELD') value = 1;
         
         this.buffs.push(new Buff(x, y, type, value, hp, speed));
     }
@@ -176,13 +185,19 @@ export class Game {
 
         for (const enemy of this.enemies) {
             if (!enemy.markedForDeletion && this.checkCollision(playerHitbox, enemy)) {
-                this.gameOver = true;
+                const dead = this.player.hurt();
+                enemy.markedForDeletion = true;
+                if (dead) {
+                    this.gameOver = true;
+                }
             }
         }
 
         for (const buff of this.buffs) {
             if (!buff.markedForDeletion && this.checkCollision(playerHitbox, buff)) {
-                 this.gameOver = true;
+                if (buff.type === 'SHIELD') continue;
+                this.player.applyBuff(buff.type, buff.value);
+                buff.markedForDeletion = true;
             }
         }
         
@@ -201,11 +216,9 @@ export class Game {
     }
 
     checkLevelUp() {
-        // Level up every 100 points
         const newLevel = 1 + Math.floor(this.score / 100);
         if (newLevel > this.level) {
             this.level = newLevel;
-            // Maybe heal player or something? But player has no HP (1 hit KO)
         }
     }
 

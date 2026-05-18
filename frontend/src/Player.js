@@ -15,11 +15,32 @@ export class Player extends Entity {
         this.bulletSize = 1; // Multiplier
         this.piercing = 0;
         
+        this.hp = 3;
+        this.maxHp = 3;
+        this.shield = false;
+        this.invulnerable = 0;
         this.lastShotTime = 0;
         this.bullets = [];
     }
 
+    hurt() {
+        if (this.invulnerable > 0) return false;
+        if (this.shield) {
+            this.shield = false;
+            this.invulnerable = 600;
+            return false;
+        }
+        this.hp--;
+        this.invulnerable = 600;
+        return this.hp <= 0;
+    }
+
     update(deltaTime, inputX, time) {
+        if (this.invulnerable > 0) {
+            this.invulnerable -= deltaTime;
+            if (this.invulnerable < 0) this.invulnerable = 0;
+        }
+
         // Movement: Follow inputX (mouse/touch) or stay put if no input
         if (inputX !== null) {
             this.x = inputX - this.width / 2;
@@ -73,6 +94,9 @@ export class Player extends Entity {
                 this.bulletSize += 0.5;
                 this.damage += 2; // Giant bullets also deal more damage
                 break;
+            case 'SHIELD':
+                this.shield = true;
+                break;
         }
     }
 
@@ -117,5 +141,26 @@ export class Player extends Entity {
         ctx.moveTo(centerX, centerY - 10);
         ctx.lineTo(centerX, centerY - 25);
         ctx.stroke();
+
+        // 6. Shield (if active)
+        if (this.shield) {
+            ctx.strokeStyle = 'rgba(100, 200, 255, 0.9)';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 28, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = 'rgba(100, 200, 255, 0.15)';
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 28, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // 7. Invulnerable flash
+        if (this.invulnerable > 0 && Math.floor(this.invulnerable / 80) % 2 === 0) {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 22, 0, Math.PI * 2);
+            ctx.fill();
+        }
     }
 }
