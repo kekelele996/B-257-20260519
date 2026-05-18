@@ -42,6 +42,21 @@ canvas {
     margin-right: 20px;
 }
 
+#hp-display {
+    font-size: 22px;
+    color: #ff5a7a;
+    text-shadow: 0 0 4px rgba(0, 0, 0, 0.6);
+}
+
+#shield-display {
+    font-size: 18px;
+    color: #64c8ff;
+    background: rgba(0, 0, 0, 0.35);
+    padding: 2px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(100, 200, 255, 0.6);
+}
+
 .screen {
     position: absolute;
     top: 0;
