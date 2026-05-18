@@ -42,6 +42,22 @@ canvas {
     margin-right: 20px;
 }
 
+#hp-display .heart {
+    color: #ff4444;
+    text-shadow: 0 0 4px #ff0000;
+}
+
+#hp-display .heart.empty {
+    color: #555;
+    text-shadow: none;
+}
+
+#shield-display {
+    color: #0096ff;
+    text-shadow: 0 0 6px #0096ff;
+    font-size: 22px;
+}
+
 .screen {
     position: absolute;
     top: 0;
